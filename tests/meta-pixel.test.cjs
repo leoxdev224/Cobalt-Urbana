@@ -20,12 +20,15 @@ function loadLanding(values = { volumen: 'USD 1.000 a 5.000', negocio: 'Servicio
     querySelectorAll: () => [], addEventListener() {}
   };
   const opened = [];
+  const requests = [];
   const context = vm.createContext({ document, matchMedia: () => ({ addEventListener() {} }),
+    crypto: { randomUUID: () => '3b632af1-3918-488c-9b70-341c315b9f13' },
+    fetch: (url, options) => { requests.push({ url, options }); return Promise.resolve(); },
     FormData: class { get(key) { return values[key]; } }, open: (...args) => opened.push(args) });
   context.window = context;
   vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
   vm.runInContext(script, context);
-  return { context, listeners, elements, opened };
+  return { context, listeners, elements, opened, requests };
 }
 
 test('Pixel initializes once and all contact buttons reach the filter', () => {
@@ -38,7 +41,7 @@ test('Pixel initializes once and all contact buttons reach the filter', () => {
 });
 
 test('valid answers prepare a Telegram draft and track one contact', () => {
-  const { context, listeners, opened } = loadLanding();
+  const { context, listeners, opened, requests } = loadLanding();
   listeners['prefilter-form:submit']({ preventDefault() {} });
   assert.equal(opened.length, 1);
   const url = new URL(opened[0][0]);
@@ -47,6 +50,11 @@ test('valid answers prepare a Telegram draft and track one contact', () => {
   assert.match(url.searchParams.get('text'), /Negocio: Servicios/);
   assert.match(url.searchParams.get('text'), /Primera vez cambiando pesos a USDT: No/);
   assert.equal(context.fbq.queue.length, 3);
+  assert.equal(requests.length, 1);
+  const pixelEvent = JSON.parse(JSON.stringify([...context.fbq.queue[2]]));
+  assert.equal(pixelEvent[3].eventID, JSON.parse(requests[0].options.body).eventId);
+  assert.equal(requests[0].url, '/api/meta-contact');
+  assert.equal(requests[0].options.body.includes('Servicios'), false);
 });
 
 test('other business requires a meaningful description and does not send tracking on failure', () => {

@@ -25,7 +25,15 @@ prefilterForm.addEventListener('submit', event => {
   detalleNegocio.setCustomValidity('');
   const message = 'Hola, quiero consultar por una operación.\n\nVolumen diario estimado: ' + answers.get('volumen') + '\nNegocio: ' + business + '\nPrimera vez cambiando pesos a USDT: ' + answers.get('primera-vez');
   const url = 'https://t.me/Cobaltcambios?text=' + encodeURIComponent(message);
-  if (typeof window.fbq === 'function') window.fbq('track', 'Contact', { contact_channel: 'telegram' });
+  const eventId = window.crypto && typeof window.crypto.randomUUID === 'function' ? window.crypto.randomUUID() : null;
+  if (typeof window.fbq === 'function') {
+    if (eventId) window.fbq('track', 'Contact', { contact_channel: 'telegram' }, { eventID: eventId });
+    else window.fbq('track', 'Contact', { contact_channel: 'telegram' });
+  }
+  if (eventId) fetch('/api/meta-contact', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ eventId }), keepalive: true
+  }).catch(() => {});
   window.open(url, '_blank', 'noopener,noreferrer');
 });
 

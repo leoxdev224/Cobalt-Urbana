@@ -6,6 +6,8 @@ Los botones de contacto llevan al prefiltro. Tras responder las tres preguntas, 
 
 Verificación local sin enviar eventos a Meta: `node --test tests/meta-pixel.test.cjs`.
 
+La API de conversiones envía el evento `Contact` desde `api/meta-contact.js`, con el mismo identificador que el Pixel para deduplicación. Configurar `META_CONVERSIONS_TOKEN` como variable privada de producción en Vercel y volver a desplegar. No agregar tokens al repositorio. No se envían las respuestas del prefiltro a Meta. La vista previa estática no ejecuta la función: probar la recepción y deduplicación en el Administrador de eventos de Meta después del despliegue. `PageView` continúa siendo solo de navegador.
+
 ## Vista previa local
 
 Requiere Node.js, sin instalar dependencias:
