@@ -1,6 +1,6 @@
 # Cobalt Urbana
 
-Landing estática ARS → USDT. Conserva el símbolo original de la marca y usa el Meta Pixel `1743600580129283` con un único `PageView` por carga.
+Landing estática ARS → USDT. Conserva el símbolo original de la marca y usa el Meta Pixel `1722586392721853` con un único `PageView` por carga.
 
 Los botones de contacto llevan al prefiltro. Tras responder las tres preguntas, «Continuar a Telegram» abre un borrador de mensaje a https://t.me/Cobaltcambios y registra `Contact` con `contact_channel: telegram`. El visitante debe revisar y enviar el mensaje; la página no guarda las respuestas. El equipo comparte Calendly manualmente dentro del chat. `Contact` mide la apertura, no confirma un mensaje enviado ni una reunión reservada.
 

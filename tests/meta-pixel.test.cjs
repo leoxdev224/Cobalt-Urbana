@@ -30,7 +30,7 @@ function loadLanding(values = { volumen: 'USD 1.000 a 5.000', negocio: 'Servicio
 
 test('Pixel initializes once and all contact buttons reach the filter', () => {
   const { context } = loadLanding();
-  assert.deepEqual(JSON.parse(JSON.stringify(context.fbq.queue.map(args => [...args]))), [['init', '1743600580129283'], ['track', 'PageView']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.fbq.queue.map(args => [...args]))), [['init', '1722586392721853'], ['track', 'PageView']]);
   const buttons = [...html.matchAll(/<a\b[^>]*class="[^"]*\bbutton\b[^"]*"[^>]*>/g)].map(match => match[0]);
   assert.ok(buttons.length >= 5);
   buttons.forEach(tag => assert.ok(tag.includes('href="#prefiltro"')));
