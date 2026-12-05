@@ -15,7 +15,7 @@ test('sends the same Contact event ID to Meta using the private environment toke
   global.fetch = async (url, options) => { sent = { url, options }; return { ok: true }; };
   try {
     const res = response();
-    await handler({ method: 'POST', body: { eventId }, headers: { 'user-agent': 'Test Browser' } }, res);
+    await handler({ method: 'POST', body: { eventId, fbc: 'fb.1.123.click_123', fbp: 'fb.1.123.456' }, headers: { 'user-agent': 'Test Browser' } }, res);
     assert.equal(res.code, 204);
     assert.equal(sent.url, 'https://graph.facebook.com/v25.0/1722586392721853/events');
     assert.equal(sent.options.headers.Authorization, 'Bearer test-token');
@@ -23,6 +23,8 @@ test('sends the same Contact event ID to Meta using the private environment toke
     assert.equal(event.event_id, eventId);
     assert.equal(event.event_name, 'Contact');
     assert.equal(event.user_data.client_user_agent, 'Test Browser');
+    assert.equal(event.user_data.fbc, 'fb.1.123.click_123');
+    assert.equal(event.user_data.fbp, 'fb.1.123.456');
     assert.equal(JSON.stringify(event).includes('test-token'), false);
   } finally {
     global.fetch = previousFetch;

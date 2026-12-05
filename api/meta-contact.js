@@ -6,13 +6,18 @@ module.exports = async function handler(req, res) {
   if (typeof eventId !== 'string' || !/^[a-f0-9-]{36}$/i.test(eventId)) return res.status(400).end();
   const userAgent = req.headers['user-agent'];
   if (typeof userAgent !== 'string' || !userAgent || userAgent.length > 1024) return res.status(400).end();
+  const userData = { client_user_agent: userAgent };
+  for (const name of ['fbc', 'fbp']) {
+    const value = req.body[name];
+    if (typeof value === 'string' && value.length <= 600 && /^fb\.\d+\.\d+\.[A-Za-z0-9_-]+$/.test(value)) userData[name] = value;
+  }
   const event = {
     event_name: 'Contact',
     event_time: Math.floor(Date.now() / 1000),
     event_id: eventId,
     action_source: 'website',
     event_source_url: 'https://cobalt-urbana.vercel.app/',
-    user_data: { client_user_agent: userAgent },
+    user_data: userData,
     custom_data: { contact_channel: 'telegram' }
   };
   try {

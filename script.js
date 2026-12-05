@@ -4,6 +4,17 @@ const prefilterForm = document.querySelector('#prefilter-form');
 const negocio = document.querySelector('#negocio');
 const otroNegocio = document.querySelector('#otro-negocio');
 const detalleNegocio = document.querySelector('#detalle-negocio');
+const cookieValue = name => document.cookie.split('; ').find(cookie => cookie.startsWith(name + '='))?.slice(name.length + 1);
+let clickId;
+try {
+  const fbclid = new URLSearchParams(window.location.search).get('fbclid');
+  if (fbclid && fbclid.length <= 500 && /^[A-Za-z0-9_-]+$/.test(fbclid)) {
+    clickId = 'fb.1.' + Date.now() + '.' + fbclid;
+    sessionStorage.setItem('meta_fbc', clickId);
+  } else {
+    clickId = sessionStorage.getItem('meta_fbc');
+  }
+} catch { /* Storage may be unavailable. */ }
 
 negocio.addEventListener('change', () => {
   const isOther = negocio.value === 'Otro';
@@ -23,7 +34,9 @@ prefilterForm.addEventListener('submit', event => {
     return;
   }
   detalleNegocio.setCustomValidity('');
-  const message = 'Hola, quiero consultar por una operación.\n\nVolumen diario estimado: ' + answers.get('volumen') + '\nNegocio: ' + business + '\nPrimera vez cambiando pesos a USDT: ' + answers.get('primera-vez');
+  const fbc = clickId || cookieValue('_fbc');
+  const fbclid = /^fb\.\d+\.\d+\.([A-Za-z0-9_-]{1,500})$/.exec(fbc || '')?.[1];
+  const message = 'ID de clic: ' + (fbclid || 'Sin ID de clic') + '\n\nHola, quiero consultar por una operación.\n\nVolumen diario estimado: ' + answers.get('volumen') + '\nNegocio: ' + business + '\nPrimera vez cambiando pesos a USDT: ' + answers.get('primera-vez');
   const url = 'https://t.me/Cobaltcambios?text=' + encodeURIComponent(message);
   const eventId = window.crypto && typeof window.crypto.randomUUID === 'function' ? window.crypto.randomUUID() : null;
   if (typeof window.fbq === 'function') {
@@ -32,7 +45,7 @@ prefilterForm.addEventListener('submit', event => {
   }
   if (eventId) fetch('/api/meta-contact', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ eventId }), keepalive: true
+    body: JSON.stringify({ eventId, fbc, fbp: cookieValue('_fbp') }), keepalive: true
   }).catch(() => {});
   window.open(url, '_blank', 'noopener,noreferrer');
 });
