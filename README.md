@@ -2,7 +2,9 @@
 
 Landing estática ARS → USDT. Conserva el símbolo original de la marca y usa el Meta Pixel `1722586392721853` con un único `PageView` por carga.
 
-Los botones de contacto llevan al prefiltro. Tras responder las tres preguntas, «Continuar a Telegram» abre un borrador de mensaje a https://t.me/Cobaltcambios y registra `Contact` con `contact_channel: telegram`. El visitante debe revisar y enviar el mensaje; la página no guarda las respuestas. El equipo comparte Calendly manualmente dentro del chat. `Contact` mide la apertura, no confirma un mensaje enviado ni una reunión reservada.
+Los botones de contacto llevan al prefiltro. Tras responder las tres preguntas, «Continuar a Telegram» abre un borrador de mensaje a https://t.me/Cobaltcambios, envía las respuestas a Google Sheets y registra `Contact` con `contact_channel: telegram`. El visitante debe revisar y enviar el mensaje; `Contact` mide la apertura, no confirma un mensaje enviado ni una reunión reservada.
+
+El guardado requiere `GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL` y `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` como variables de entorno de producción; la cuenta de servicio debe tener acceso de edición a la hoja. Las filas se agregan a `Hoja 1` y la fecha se guarda en UTC. El navegador muestra un aviso si no puede confirmar el guardado; no hay cola de reintentos.
 
 Verificación local sin enviar eventos a Meta: `node --test tests/meta-pixel.test.cjs`.
 
@@ -24,7 +26,7 @@ Proyecto estático, sin build ni dependencias. Publicar la raíz del repositorio
 
 ## Contenido y contacto
 
-- Telegram informado por el usuario: https://t.me/Cobaltcambios (@Cobaltcambios). El formulario prepara un mensaje; la persona debe enviarlo. No se integró un bot ni una base de datos.
+- Telegram informado por el usuario: https://t.me/Cobaltcambios (@Cobaltcambios). El formulario prepara un mensaje; la persona debe enviarlo. No se integró un bot.
 - El equipo comparte https://calendly.com/gestionloly/nueva-reunion dentro de Telegram para coordinar la reunión, según el recorrido confirmado por el usuario. La landing no envía mensajes ni entrega automáticamente el enlace de Calendly.
 - Se conserva `#agendar` como enlace a la sección de contacto.
 - No hay una cotización automática ni un formulario que aparente enviar solicitudes: el visitante inicia el contacto en Telegram y coordina la reunión con el equipo.

@@ -38,6 +38,12 @@ prefilterForm.addEventListener('submit', event => {
   const fbclid = /^fb\.\d+\.\d+\.([A-Za-z0-9_-]{1,500})$/.exec(fbc || '')?.[1];
   const message = 'ID de clic: ' + (fbclid || 'Sin ID de clic') + '\n\nHola, quiero consultar por una operación.\n\nVolumen diario estimado: ' + answers.get('volumen') + '\nNegocio: ' + business + '\nPrimera vez cambiando pesos a USDT: ' + answers.get('primera-vez');
   const url = 'https://t.me/Cobaltcambios?text=' + encodeURIComponent(message);
+  fetch('/api/registrar-consulta', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+    body: JSON.stringify({ volumen: answers.get('volumen'), negocio: business, primeraVez: answers.get('primera-vez'), fbclid: fbclid || '' })
+  }).then(response => { if (!response.ok) throw new Error(); }).catch(() => {
+    alert('No pudimos guardar tus respuestas. Podés continuar tu consulta por Telegram.');
+  });
   const eventId = window.crypto && typeof window.crypto.randomUUID === 'function' ? window.crypto.randomUUID() : null;
   if (typeof window.fbq === 'function') {
     if (eventId) window.fbq('track', 'Contact', { contact_channel: 'telegram' }, { eventID: eventId });

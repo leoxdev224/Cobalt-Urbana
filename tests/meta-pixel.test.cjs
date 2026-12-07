@@ -24,7 +24,7 @@ function loadLanding(values = { volumen: 'USD 1.000 a 5.000', negocio: 'Servicio
   const storage = new Map();
   const context = vm.createContext({ document, URLSearchParams, location: { search }, sessionStorage: { setItem: (k, v) => storage.set(k, v), getItem: k => storage.get(k) }, matchMedia: () => ({ addEventListener() {} }),
     crypto: { randomUUID: () => '3b632af1-3918-488c-9b70-341c315b9f13' },
-    fetch: (url, options) => { requests.push({ url, options }); return Promise.resolve(); },
+    fetch: (url, options) => { requests.push({ url, options }); return Promise.resolve({ ok: true }); },
     FormData: class { get(key) { return values[key]; } }, open: (...args) => opened.push(args) });
   context.window = context;
   vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
@@ -44,7 +44,7 @@ test('Pixel initializes once and all contact buttons reach the filter', () => {
 test('includes the click and browser identifiers when available', () => {
   const { listeners, requests, opened } = loadLanding(undefined, '?fbclid=click_123', '_fbp=fb.1.123.456');
   listeners['prefilter-form:submit']({ preventDefault() {} });
-  const body = JSON.parse(requests[0].options.body);
+  const body = JSON.parse(requests.find(request => request.url === '/api/meta-contact').options.body);
   assert.match(body.fbc, /^fb\.1\.\d+\.click_123$/);
   assert.equal(body.fbp, 'fb.1.123.456');
   assert.match(new URL(opened[0][0]).searchParams.get('text'), /^ID de clic: click_123\n/);
@@ -67,11 +67,13 @@ test('valid answers prepare a Telegram draft and track one contact', () => {
   assert.match(url.searchParams.get('text'), /Negocio: Servicios/);
   assert.match(url.searchParams.get('text'), /Primera vez cambiando pesos a USDT: No/);
   assert.equal(context.fbq.queue.length, 3);
-  assert.equal(requests.length, 1);
+  assert.equal(requests.length, 2);
+  const metaRequest = requests.find(request => request.url === '/api/meta-contact');
+  const sheetRequest = requests.find(request => request.url === '/api/registrar-consulta');
+  assert.equal(JSON.parse(sheetRequest.options.body).negocio, 'Servicios');
   const pixelEvent = JSON.parse(JSON.stringify([...context.fbq.queue[2]]));
-  assert.equal(pixelEvent[3].eventID, JSON.parse(requests[0].options.body).eventId);
-  assert.equal(requests[0].url, '/api/meta-contact');
-  assert.equal(requests[0].options.body.includes('Servicios'), false);
+  assert.equal(pixelEvent[3].eventID, JSON.parse(metaRequest.options.body).eventId);
+  assert.equal(metaRequest.options.body.includes('Servicios'), false);
 });
 
 test('other business requires a meaningful description and does not send tracking on failure', () => {
